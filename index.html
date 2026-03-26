@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Как ты учишься? (Твой стиль обучения)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --surface: rgba(255, 255, 255, 0.7);
+            --surface-blur: blur(16px);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #f0f2f5;
+            background-image: 
+                radial-gradient(at 40% 20%, hsla(250,100%,74%,1) 0px, transparent 50%),
+                radial-gradient(at 80% 0%, hsla(189,100%,56%,1) 0px, transparent 50%),
+                radial-gradient(at 0% 50%, hsla(355,100%,93%,1) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: var(--surface);
+            backdrop-filter: var(--surface-blur);
+            -webkit-backdrop-filter: var(--surface-blur);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.08);
+        }
+
+        .option-label {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .option-label:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateX(4px);
+            border-color: #a5b4fc;
+        }
+        
+        .option-input:checked + .option-label {
+            background: #eef2ff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+
+        .input-correct {
+            border-color: #10b981 !important;
+            background-color: rgba(16, 185, 129, 0.05);
+            color: #047857;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+        
+        .input-wrong {
+            border-color: #f43f5e !important;
+            background-color: rgba(244, 63, 94, 0.05);
+            color: #be123c;
+            animation: shake 0.4s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .badge-pulse {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #4f46e5, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Custom Checkbox */
+        input[type="radio"] {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            outline: none;
+            transition: all 0.2s ease;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        input[type="radio"]:checked {
+            border-color: var(--primary);
+        }
+        
+        input[type="radio"]:checked::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0.625rem;
+            height: 0.625rem;
+            background-color: var(--primary);
+            border-radius: 50%;
+            animation: scale-up 0.2s ease-out;
+        }
+        
+        @keyframes scale-up {
+            from { transform: translate(-50%, -50%) scale(0); }
+            to { transform: translate(-50%, -50%) scale(1); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto pt-8">
+        <!-- Header & Motivation -->
+        <header class="text-center mb-12 relative">
+            <div class="inline-block bg-white/70 backdrop-blur-md text-indigo-600 px-5 py-2 rounded-full text-sm font-bold tracking-wide uppercase mb-6 shadow-sm border border-white">
+                Твой стиль обучения
+            </div>
+            <h1 class="text-5xl md:text-6xl font-extrabold text-slate-900 mb-6 tracking-tight">
+                Как ты <span class="gradient-text">учишься?</span>
+            </h1>
+            <p class="text-slate-600 text-lg md:text-xl font-medium px-4 max-w-2xl mx-auto leading-relaxed">
+                "Английский кажется сложным? Это просто значит, что мы ищем <span class="text-indigo-600 font-bold">твой уникальный путь!</span>"
+            </p>
+        </header>
+
+        <!-- Intro -->
+        <section id="intro-card" class="glass-card p-6 md:p-8 mb-10 border-l-4 border-l-indigo-500 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl -mt-10 -mr-10"></div>
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 relative z-10">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-3xl shadow-lg shrink-0">
+                    💡
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Знаешь ли ты?</h3>
+                    <p class="text-slate-600 font-medium leading-relaxed">
+                        Все люди учатся по-разному. Пройди этот короткий тест, чтобы получить <strong class="text-indigo-600">персональный план действий</strong>. Ты увидишь, что учить английский — это легко и интересно!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz-section" class="glass-card p-6 md:p-10 mb-10">
+            <div class="flex items-center gap-4 mb-10 pb-6 border-b border-indigo-100/50">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-md">1</div>
+                <h2 class="text-2xl font-bold text-slate-800">Открой свой стиль обучения</h2>
+            </div>
+            
+            <form id="learningStyleForm" class="space-y-12">
+                <!-- Q1 -->
+                <div class="space-y-5">
+                    <p class="text-xl font-semibold text-slate-800 leading-snug">1. Представь: ты хочешь приготовить что-то новое. Что ты сделаешь?</p>
+                    <div class="grid gap-3">
+                        <div class="relative">
+                            <input type="radio" name="q1" value="V" id="q1_v" class="option-input absolute opacity-0 w-0 h-0" required>
+                            <label for="q1_v" class="option-label flex items-center p-5 border-2 border-slate-200/60 rounded-2xl cursor-pointer bg-white/50">
+                                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center mr-4 radio-custom">
+                                    <div class="inner-circle w-3 h-3 bg-indigo-600 rounded-full opacity-0 scale-0 transition-all duration-200"></div>
+                                </div>
+                                <span class="text-slate-700 font-medium text-lg">Посмотрю видео-рецепт или фото</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="radio" name="q1" value="A" id="q1_a" class="option-input absolute opacity-0 w-0 h-0">
+                            <label for="q1_a" class="option-label flex items-center p-5 border-2 border-slate-200/60 rounded-2xl cursor-pointer bg-white/50">
+                                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center mr-4 radio-custom">
+                                    <div class="inner-circle w-3 h-3 bg-indigo-600 rounded-full opacity-0 scale-0 transition-all duration-200"></div>
+                                </div>
+                                <span class="text-slate-700 font-medium text-lg">Послушаю аудио-инструкцию или советы друга</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="radio" name="q1" value="K" id="q1_k" class="option-input absolute opacity-0 w-0 h-0">
+                            <label for="q1_k" class="option-label flex items-center p-5 border-2 border-slate-200/60 rounded-2xl cursor-pointer bg-white/50">
+                                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center mr-4 radio-custom">
+                                    <div class="inner-circle w-3 h-3 bg-indigo-600 rounded-full opacity-0 scale-0 transition-all duration-200"></div>
+                                </div>
+                                <span class="text-slate-700 font-medium text-lg">Просто начну готовить, разбираясь в процессе</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="space-y-5">
+                    <p class="text-xl font-semibold text-slate-800 leading-snug">2. Как ты запоминаешь новое английское слово?</p>
+                    <div class="grid gap-3">
+                        <div class="relative">
+                            <input type="radio" name="q2" value="V" id="q2_v" class="option-input absolute opacity-0 w-0 h-0" required>
+                            <label for="q2_v" class="option-label flex items-center p-5 border-2 border-slate-200/60 rounded-2xl cursor-pointer bg-white/50">
+                                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center mr-4 radio-custom">
+                                    <div class="inner-circle w-3 h-3 bg-indigo-600 rounded-full opacity-0 scale-0 transition-all duration-200"></div>
+                                </div>
+                                <span class="text-slate-700 font-medium text-lg">Смотрю на то, как оно написано</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="radio" name="q2" value="A" id="q2_a" class="option-input absolute opacity-0 w-0 h-0">
+                            <label for="q2_a" class="option-label flex items-center p-5 border-2 border-slate-200/60 rounded-2xl cursor-pointer bg-white/50">
+                                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center mr-4 radio-custom">
+                                    <div class="inner-circle w-3 h-3 bg-indigo-600 rounded-full opacity-0 scale-0 transition-all duration-200"></div>
+                                </div>
+                                <span class="text-slate-700 font-medium text-lg">Повторяю его вслух несколько раз</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="radio" name="q2" value="K" id="q2_k" class="option-input absolute opacity-0 w-0 h-0">
+                            <label for="q2_k" class="option-label flex items-center p-5 border-2 border-slate-200/60 rounded-2xl cursor-pointer bg-white/50">
+                                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center mr-4 radio-custom">
+                                    <div class="inner-circle w-3 h-3 bg-indigo-600 rounded-full opacity-0 scale-0 transition-all duration-200"></div>
+                                </div>
+                                <span class="text-slate-700 font-medium text-lg">Пишу его подчерком или использую жесты</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="space-y-5">
+                    <p class="text-xl font-semibold text-slate-800 leading-snug">3. Что тебе больше нравится на уроке?</p>
+                    <div class="grid gap-3">
+                        <div class="relative">
+                            <input type="radio" name="q3" value="V" id="q3_v" class="option-input absolute opacity-0 w-0 h-0" required>
+                            <label for="q3_v" class="option-label flex items-center p-5 border-2 border-slate-200/60 rounded-2xl cursor-pointer bg-white/50">
+                                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center mr-4 radio-custom">
+                                    <div class="inner-circle w-3 h-3 bg-indigo-600 rounded-full opacity-0 scale-0 transition-all duration-200"></div>
+                                </div>
+                                <span class="text-slate-700 font-medium text-lg">Презентации, картинки и схемы</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="radio" name="q3" value="A" id="q3_a" class="option-input absolute opacity-0 w-0 h-0">
+                            <label for="q3_a" class="option-label flex items-center p-5 border-2 border-slate-200/60 rounded-2xl cursor-pointer bg-white/50">
+                                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center mr-4 radio-custom">
+                                    <div class="inner-circle w-3 h-3 bg-indigo-600 rounded-full opacity-0 scale-0 transition-all duration-200"></div>
+                                </div>
+                                <span class="text-slate-700 font-medium text-lg">Обсуждения и работа на слух</span>
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <input type="radio" name="q3" value="K" id="q3_k" class="option-input absolute opacity-0 w-0 h-0">
+                            <label for="q3_k" class="option-label flex items-center p-5 border-2 border-slate-200/60 rounded-2xl cursor-pointer bg-white/50">
+                                <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center mr-4 radio-custom">
+                                    <div class="inner-circle w-3 h-3 bg-indigo-600 rounded-full opacity-0 scale-0 transition-all duration-200"></div>
+                                </div>
+                                <span class="text-slate-700 font-medium text-lg">Игры, движение и практика</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <style>
+                    .option-input:checked + .option-label .radio-custom {
+                        border-color: var(--primary);
+                    }
+                    .option-input:checked + .option-label .inner-circle {
+                        opacity: 1;
+                        transform: scale(1);
+                    }
+                </style>
+
+                <div class="pt-6">
+                    <button type="button" onclick="calculateResult()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-5 rounded-2xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 text-xl relative overflow-hidden group">
+                        <span class="relative z-10">Узнать свой стиль! ✨</span>
+                        <div class="absolute inset-0 h-full w-full bg-white/20 transform skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Results Card -->
+        <section id="result-card" class="glass-card p-8 md:p-12 mb-10 hidden border-4 border-indigo-200/50 bg-white/80 relative overflow-hidden">
+            <div id="badge-container" class="absolute -top-10 -right-10 w-48 h-48 opacity-10 transform -rotate-12 text-9xl flex items-center justify-center pointer-events-none drop-shadow-2xl z-0"></div>
+            
+            <div class="relative z-10">
+                <div class="text-center mb-10">
+                    <div class="inline-flex items-center justify-center mb-4">
+                        <div class="bg-amber-100 text-amber-700 border border-amber-200 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider badge-pulse shadow-sm">
+                            ⭐ Достижение разблокировано!
+                        </div>
+                    </div>
+                    <p class="text-indigo-500 font-bold tracking-widest uppercase text-sm mb-3">Результат анализа</p>
+                    <h2 id="result-title" class="text-4xl md:text-5xl font-black text-slate-800 mb-2 drop-shadow-sm"></h2>
+                    <p id="result-subtitle" class="text-slate-500 font-medium text-lg"></p>
+                </div>
+                
+                <div class="bg-indigo-50/50 rounded-3xl p-6 md:p-8 border border-indigo-100/50 mb-8 shadow-inner">
+                    <p class="text-slate-800 font-bold text-xl mb-6 flex items-center gap-2">
+                        <span class="text-2xl">🎯</span> Твои супер-силы в английском:
+                    </p>
+                    <div id="tips-grid" class="grid gap-4"></div>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <button onclick="resetQuiz()" class="text-slate-500 font-bold text-sm hover:text-indigo-600 hover:bg-indigo-50 px-6 py-3 rounded-xl transition-all flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Пройти заново
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Section -->
+        <section class="glass-card p-6 md:p-10 mb-16 relative overflow-hidden">
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="relative z-10 flex flex-col md:flex-row md:justify-between md:items-end mb-8 gap-4">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-pink-500 text-white flex items-center justify-center font-bold text-lg shadow-md">2</div>
+                        <h2 class="text-2xl font-bold text-slate-800">Твоя практика</h2>
+                    </div>
+                    <p class="text-slate-500 font-medium ml-13">Вспомни и впиши слова-действия:</p>
+                </div>
+                <div class="bg-white/80 border border-slate-200 px-6 py-3 rounded-2xl shadow-sm self-start md:self-end">
+                    <div class="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">Прогресс</div>
+                    <span id="progress-text" class="text-3xl font-black gradient-text">0%</span>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-200/50 rounded-full h-4 mb-10 overflow-hidden shadow-inner p-1">
+                <div id="progress-bar" class="bg-gradient-to-r from-pink-500 to-indigo-500 h-full rounded-full transition-all duration-700 w-0 shadow-sm relative">
+                    <div class="absolute inset-0 bg-white/20 w-full h-full" style="background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent); background-size: 1rem 1rem; animation: progress-stripes 1s linear infinite;"></div>
+                </div>
+            </div>
+            
+            <style>
+                @keyframes progress-stripes {
+                    from { background-position: 1rem 0; }
+                    to { background-position: 0 0; }
+                }
+            </style>
+            
+            <div class="space-y-6 relative z-10">
+                <!-- Sentence 1 -->
+                <div class="bg-white/60 p-5 md:p-6 rounded-3xl border border-white shadow-sm hover:shadow-md transition-shadow relative group">
+                    <div class="absolute -left-3 -top-3 w-8 h-8 bg-slate-800 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md">1</div>
+                    <div class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3 ml-2 flex items-center gap-2">
+                        <span>👁️</span> Я вижу...
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-2xl font-medium text-slate-500">I</span>
+                        <input type="text" oninput="checkAnswer(this, 'see', 0)" placeholder="слово?" class="bg-white/80 border-2 border-slate-200 rounded-xl px-4 py-2 w-32 text-center focus:outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 transition-all text-xl font-bold text-indigo-700 shadow-inner">
+                        <span class="text-2xl font-medium text-slate-800">a picture.</span>
+                        <button onclick="speak('I see a picture')" class="ml-auto mt-2 sm:mt-0 w-12 h-12 bg-white rounded-full shadow-sm border border-slate-100 hover:shadow-md hover:bg-indigo-50 active:scale-95 transition-all outline-none focus:ring-4 focus:ring-indigo-100 flex items-center justify-center text-xl text-indigo-600">🔊</button>
+                    </div>
+                </div>
+
+                <!-- Sentence 2 -->
+                <div class="bg-white/60 p-5 md:p-6 rounded-3xl border border-white shadow-sm hover:shadow-md transition-shadow relative group">
+                    <div class="absolute -left-3 -top-3 w-8 h-8 bg-slate-800 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md">2</div>
+                    <div class="text-xs font-bold text-pink-400 uppercase tracking-widest mb-3 ml-2 flex items-center gap-2">
+                        <span>🎧</span> Я слышу...
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-2xl font-medium text-slate-500">I</span>
+                        <input type="text" oninput="checkAnswer(this, 'hear', 1)" placeholder="слово?" class="bg-white/80 border-2 border-slate-200 rounded-xl px-4 py-2 w-32 text-center focus:outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-100 transition-all text-xl font-bold text-pink-600 shadow-inner">
+                        <span class="text-2xl font-medium text-slate-800">a song.</span>
+                        <button onclick="speak('I hear a song')" class="ml-auto mt-2 sm:mt-0 w-12 h-12 bg-white rounded-full shadow-sm border border-slate-100 hover:shadow-md hover:bg-pink-50 active:scale-95 transition-all outline-none focus:ring-4 focus:ring-pink-100 flex items-center justify-center text-xl text-pink-600">🔊</button>
+                    </div>
+                </div>
+
+                <!-- Sentence 3 -->
+                <div class="bg-white/60 p-5 md:p-6 rounded-3xl border border-white shadow-sm hover:shadow-md transition-shadow relative group">
+                    <div class="absolute -left-3 -top-3 w-8 h-8 bg-slate-800 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-md">3</div>
+                    <div class="text-xs font-bold text-emerald-500 uppercase tracking-widest mb-3 ml-2 flex items-center gap-2">
+                        <span>✋</span> Я трогаю...
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-2xl font-medium text-slate-500">I</span>
+                        <input type="text" oninput="checkAnswer(this, 'touch', 2)" placeholder="слово?" class="bg-white/80 border-2 border-slate-200 rounded-xl px-4 py-2 w-32 text-center focus:outline-none focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 transition-all text-xl font-bold text-emerald-600 shadow-inner">
+                        <span class="text-2xl font-medium text-slate-800">the book.</span>
+                        <button onclick="speak('I touch the book')" class="ml-auto mt-2 sm:mt-0 w-12 h-12 bg-white rounded-full shadow-sm border border-slate-100 hover:shadow-md hover:bg-emerald-50 active:scale-95 transition-all outline-none focus:ring-4 focus:ring-emerald-100 flex items-center justify-center text-xl text-emerald-600">🔊</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="congrats-box" class="hidden mt-10 bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-8 rounded-[2rem] text-center transform transition-all shadow-2xl relative overflow-hidden">
+                <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvc3ZnPg==')] opacity-50"></div>
+                <div class="relative z-10">
+                    <div class="text-5xl mb-4 animate-bounce">🔥</div>
+                    <h3 class="text-3xl font-black mb-3 text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-amber-500">Outstanding!</h3>
+                    <p class="text-indigo-200 text-lg font-medium leading-relaxed">Ты только что выучил 3 глагола! <br>Твой мозг работает лучше, чем ты думаешь. Так держать!</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center pb-12 opacity-70 hover:opacity-100 transition-opacity">
+            <div class="inline-flex flex-col items-center">
+                <div class="text-2xl mb-2">🌟</div>
+                <p class="text-slate-500 font-medium text-sm">Small steps every day.</p>
+                <p class="text-slate-800 font-bold">You are doing great!</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const status = [false, false, false];
+
+        function calculateResult() {
+            const form = document.getElementById('learningStyleForm');
+            const formData = new FormData(form);
+            let counts = { V: 0, A: 0, K: 0 };
+            let answeredCount = 0;
+
+            for (let value of formData.values()) {
+                counts[value]++;
+                answeredCount++;
+            }
+
+            if (answeredCount < 3) {
+                const quiz = document.getElementById('quiz-section');
+                quiz.classList.add('ring-4', 'ring-red-400', 'border-red-400');
+                quiz.style.animation = 'shake 0.4s ease-in-out';
+                
+                setTimeout(() => {
+                    quiz.classList.remove('ring-4', 'ring-red-400', 'border-red-400');
+                    quiz.style.animation = '';
+                }, 1000);
+                return;
+            }
+
+            let style = 'V';
+            if (counts.A > counts.V && counts.A >= counts.K) style = 'A';
+            else if (counts.K > counts.V && counts.K > counts.A) style = 'K';
+
+            displayResults(style);
+        }
+
+        function displayResults(style) {
+            const resultCard = document.getElementById('result-card');
+            const resultTitle = document.getElementById('result-title');
+            const resultSubtitle = document.getElementById('result-subtitle');
+            const tipsGrid = document.getElementById('tips-grid');
+            const quizSection = document.getElementById('quiz-section');
+            const badgeContainer = document.getElementById('badge-container');
+
+            quizSection.style.opacity = '0';
+            quizSection.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                quizSection.classList.add('hidden');
+                
+                resultCard.classList.remove('hidden');
+                resultCard.style.opacity = '0';
+                resultCard.style.transform = 'scale(1.05)';
+                
+                setTimeout(() => {
+                    resultCard.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    resultCard.style.opacity = '1';
+                    resultCard.style.transform = 'scale(1)';
+                }, 50);
+            }, 300);
+
+            const content = {
+                'V': {
+                    title: 'ВИЗУАЛ',
+                    badge: '👁️',
+                    label: 'Visual Explorer',
+                    subtitle: 'Ты воспринимаешь мир через образы и краски.',
+                    tips: [
+                        { icon: '📸', text: 'Смотри видео с субтитрами. Визуальный контакт — твоя сила!' },
+                        { icon: '🎨', text: 'Используй разные цвета для новых слов в тетради.' },
+                        { icon: '🖼️', text: 'Вешай яркие стикеры со словами на предметы дома.' }
+                    ]
+                },
+                'A': {
+                    title: 'АУДИАЛ',
+                    badge: '🎧',
+                    label: 'Audio Master',
+                    subtitle: 'Звуки и ритмы — твой главный инструмент.',
+                    tips: [
+                        { icon: '🎵', text: 'Слушай английские песни и пытайся подпевать.' },
+                        { icon: '🗣️', text: 'Произноси каждое новое слово вслух минимум 5 раз.' },
+                        { icon: '🎙️', text: 'Записывай свою речь на диктофон и слушай ее.' }
+                    ]
+                },
+                'K': {
+                    title: 'КИНЕСТЕТИК',
+                    badge: '🏃',
+                    label: 'Action Hero',
+                    subtitle: 'Движение и действия помогают тебе запоминать.',
+                    tips: [
+                        { icon: '🧩', text: 'Учи слова во время ходьбы или простых упражнений.' },
+                        { icon: '🎮', text: 'Используй игровые приложения и физические карточки.' },
+                        { icon: '🛠️', text: 'Трогай предметы, когда называешь их на английском.' }
+                    ]
+                }
+            };
+
+            const data = content[style];
+            resultTitle.innerText = data.title;
+            resultSubtitle.innerText = data.subtitle;
+            badgeContainer.innerText = data.badge;
+            
+            document.querySelector('#result-card .badge-pulse').innerHTML = `⭐ Достижение: ${data.label}`;
+
+            tipsGrid.innerHTML = data.tips.map((tip, idx) => `
+                <div class="flex items-center gap-5 bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow transform hover:-translate-y-1" style="animation: slide-up 0.5s ease-out ${idx * 0.15 + 0.3}s both;">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-3xl shrink-0">${tip.icon}</div>
+                    <div class="text-base font-semibold text-slate-700 leading-snug">${tip.text}</div>
+                </div>
+            `).join('');
+            
+            const styleElement = document.createElement('style');
+            styleElement.innerHTML = `
+                @keyframes slide-up {
+                    from { opacity: 0; transform: translateY(20px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+            `;
+            document.head.appendChild(styleElement);
+            
+            setTimeout(() => {
+                resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                launchConfetti();
+            }, 500);
+        }
+        
+        function launchConfetti() {
+            var duration = 3000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#4f46e5', '#ec4899', '#f59e0b']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#4f46e5', '#ec4899', '#f59e0b']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        function checkAnswer(input, correctAnswer, index) {
+            const value = input.value.trim().toLowerCase();
+            
+            if (value === correctAnswer) {
+                input.classList.add('input-correct');
+                input.classList.remove('input-wrong');
+                status[index] = true;
+                
+                // Pop effect
+                input.style.transform = 'scale(1.1)';
+                setTimeout(() => input.style.transform = 'scale(1)', 200);
+                
+            } else if (value === "") {
+                input.classList.remove('input-correct', 'input-wrong');
+                status[index] = false;
+            } else {
+                input.classList.add('input-wrong');
+                input.classList.remove('input-correct');
+                status[index] = false;
+            }
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const correctCount = status.filter(x => x).length;
+            const percentage = Math.round((correctCount / 3) * 100);
+            
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('progress-text').innerText = `${percentage}%`;
+
+            if (correctCount === 3) {
+                const box = document.getElementById('congrats-box');
+                box.classList.remove('hidden');
+                
+                // Fun bouncy intro for the congrats box
+                box.style.opacity = '0';
+                box.style.transform = 'scale(0.8) translateY(20px)';
+                
+                requestAnimationFrame(() => {
+                    box.style.transition = 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    box.style.opacity = '1';
+                    box.style.transform = 'scale(1) translateY(0)';
+                });
+                
+                confetti({
+                    particleCount: 300,
+                    spread: 100,
+                    origin: { y: 0.9 },
+                    colors: ['#10b981', '#ffffff', '#fbbf24']
+                });
+            } else {
+                document.getElementById('congrats-box').classList.add('hidden');
+            }
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; 
+                utterance.pitch = 1.05;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function resetQuiz() {
+            document.getElementById('learningStyleForm').reset();
+            const resultCard = document.getElementById('result-card');
+            const quizSection = document.getElementById('quiz-section');
+            
+            resultCard.style.opacity = '0';
+            resultCard.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                resultCard.classList.add('hidden');
+                
+                quizSection.classList.remove('hidden');
+                quizSection.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                quizSection.style.opacity = '1';
+                quizSection.style.transform = 'scale(1)';
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 300);
+        }
+    </script>
+</body>
+</html>
